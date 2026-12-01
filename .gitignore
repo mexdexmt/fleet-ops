@@ -1,0 +1,14 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+
+# Safety net (this repo stores prompts only, never secrets)
+.env
+.env.*
+*.key
+*.pem
