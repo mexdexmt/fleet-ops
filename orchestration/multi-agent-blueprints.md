@@ -36,53 +36,57 @@ A single AI agent asked to *design, code, attack, test, harden, and document* a 
 
 ## 2. Project Blueprints (4 Agents Each)
 
-### Project 1: QG Financeiro — Build-to-Break Backend & AppSec Squad
+### Project 1: QG Financeiro — Individual & Family Financial HQ (5-Agent Autonomous Squad)
 
-A banking-style personal finance API built with **TypeScript, Node.js, PostgreSQL, Docker, JWT/RBAC, and Jest** (supporting transactional ledgers, configurable budget allocation buckets, and audit trails). Instead of treating security as an afterthought, four specialized agents run on every feature pull request in an **Adversarial Generator–Critic + Parallel Review** loop.
+> **Full Playbook & Ready-to-Run Prompts:** [`qg-financeiro/README.md`](qg-financeiro/README.md)
 
-#### Why 3+ Simultaneous Agents Improve It
-- Financial APIs fail in subtle ways: **IDOR/BOLA** across user accounts, **race conditions** on concurrent transfers, weak JWT validation, or over-privileged Docker containers.
-- Running a **Builder**, a **Red Team Auditor**, a **Spec-Driven QA Engineer**, and an **Infra Hardening Reviewer** in separate contexts prevents the author from grading its own security and surfaces bugs in parallel before code is merged.
+A real, banking-grade **individual and family financial headquarters** built with **TypeScript, Node.js, PostgreSQL 16, Docker, JWT/RBAC, and Jest**. MVP v1 prioritizes **credit card billing cycles & installment (*parcelas*) tracking with 6–12 month cash-flow forecasting** and **configurable percentage allocation buckets & savings goals** (e.g., Emergency Reserve, Fixed Income, Variable, Goals), with Day-1 schema extensibility for **shared family workspaces (`OWNER` / `PARTNER` / `VIEWER`)**.
+
+#### Why 5 Simultaneous Autonomous Agents Improve It
+- **Strict Separation of Concerns:** `domain-architect` locks the mathematical and API spec first; `backend-engineer` and `ui-builder` implement backend/Docker and bank-style frontend in parallel; `qa-tester` and `appsec-auditor` act as independent critics who never write production code.
+- **Human as Stage & Security Reviewer:** Instead of hand-coding boilerplate, the Human Owner sets priorities, reviews stage verification reports, and approves or blocks security gates.
 
 #### Architecture
 
 ```mermaid
 flowchart TD
-    H["Human Lead (Specs & Final Merge)"] --> B["Agent 1: Backend Architect (TypeScript / PostgreSQL / JWT)"]
-    B --> PR["Pull Request / Diff + OpenAPI Contract"]
-    PR --> R["Agent 2: Red Team AppSec Auditor (OWASP Top 10)"]
-    PR --> Q["Agent 3: QA & Invariant Engineer (Jest / Concurrency Tests)"]
-    PR --> I["Agent 4: Infra & Hardening Reviewer (Docker / Nginx / CI)"]
-    R --> G["Unified PR Review Findings"]
-    Q --> G
-    I --> G
-    G --> H
+    H["Human Owner (Stage & Security Reviewer)"] --> D["Agent 1: Domain Architect (Specs, Math, ER, OpenAPI)"]
+    D -->|"Parallel Fan-Out"| Q["Agent 4: QA Invariant Tester (Jest Math & Concurrency)"]
+    D -->|"Parallel Fan-Out"| U["Agent 3: Banking UI Builder (Bank-Style Web UI)"]
+    D -->|"Parallel Fan-Out"| B["Agent 2: Backend Engineer (TS, PostgreSQL, Docker)"]
+    Q --> PR["Stage Build & Passing Tests"]
+    B --> PR
+    PR -->|"Parallel Critic Gate"| S["Agent 5: AppSec & Privacy Auditor (OWASP, BOLA, Docker)"]
+    S -->|"Findings"| B
+    S -.->|"Regression Case"| Q
+    S -->|"PASS / BLOCK Report"| H
+    U --> H
 ```
 
 #### Agent Roster
 
-| Agent | Role & Focus | Inputs | Structured Output | Tool Scope |
+| Agent | Mode & Focus | Inputs | Structured Output | Tool Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| **`backend-architect`** | Designs routes, ACID PostgreSQL transactions, Zod validation, and JWT/RBAC middleware. | Feature spec, schema, existing routes | Code diff + endpoint contract | Read/Write (feature branch) |
-| **`red-team-auditor`** | Attacks new/modified routes for IDOR/BOLA, SQLi, auth bypass, mass assignment, and transfer race conditions. | PR diff, OpenAPI spec, auth rules | Vulnerability findings (severity, CWE, PoC request, fix hint) | Read-only + isolated test sandbox |
-| **`qa-invariant-tester`** | Writes Jest unit, integration, and abuse-case tests strictly from requirements (e.g., ledger balance must never go negative under concurrency). | API contract + business invariants | Failing/passing test suite + coverage delta | Write (tests directory only) |
-| **`infra-hardening`** | Audits `Dockerfile`, `docker-compose.yml`, Nginx headers/rate limits, non-root users, and secrets hygiene. | Infra configs + CI workflow | Hardening checklist + minimal patch suggestions | Read-only |
+| **[`domain-architect`](qg-financeiro/01-domain-architect.md)** | Autonomous Spec Author — Double-entry ledger, integer-cent math, *parcelas* cutoff rules, ER & OpenAPI specs. | Stage goal, AppSec feedback | 5-section spec + OpenAPI contract | `docs/specs/` only |
+| **[`backend-engineer`](qg-financeiro/02-backend-engineer.md)** | Autonomous Implementer — Builds Node.js/TS API, PostgreSQL 16 migrations, Docker/CI hardening, and security fixes. | Spec + TDD tests + AppSec findings | Production TS, SQL, Docker, CI | `src/`, `db/`, Docker, CI |
+| **[`ui-builder`](qg-financeiro/03-banking-ui-builder.md)** | Autonomous Frontend Builder — Builds bank-style dashboard, card timelines, bucket gauges & Privacy Mask. | OpenAPI contract | Frontend screens + mock/live wiring | `frontend/` only |
+| **[`qa-tester`](qg-financeiro/04-qa-invariant-tester.md)** | Autonomous Test Engineer — Writes Jest tests for cent conservation, billing cycles, buckets & concurrency. | Spec + math invariants | Automated Jest test suite + JSON report | `tests/` only |
+| **[`appsec-auditor`](qg-financeiro/05-appsec-privacy-auditor.md)** | Autonomous Adversarial Gatekeeper — Audits OWASP Top 10, BOLA/IDOR, negative-amount abuse & Docker hardening. | Code + spec + infra | JSON findings + `PASS`/`BLOCK_STAGE` verdict | `docs/security/` only (read-only) |
 
-#### Example Handoff Contract (`red-team-auditor` → Human / Builder)
+#### Example Handoff Contract (`appsec-auditor` → `backend-engineer` & `qa-tester`)
 
 ```json
 {
-  "agent": "red-team-auditor",
-  "endpoint": "POST /api/v1/transfers",
+  "agent": "appsec-auditor",
+  "endpoint": "POST /api/v1/cards/:cardId/purchases",
   "severity": "HIGH",
-  "category": "CWE-362 / Race Condition (TOCTOU)",
-  "hypothesis": "Concurrent transfer requests read the same account balance before commit.",
-  "reproduction": "Send 2 simultaneous requests withdrawing 80% of available balance with identical JWT.",
-  "mitigation_hint": "Wrap balance check and debit inside a PostgreSQL transaction using SELECT ... FOR UPDATE."
+  "category": "CWE-639 / OWASP API1:2023 (BOLA)",
+  "hypothesis": "Authenticated User B can log installments against User A's private credit card UUID.",
+  "reproduction": "Send POST /api/v1/cards/<userA-card-id>/purchases using User B's valid Bearer token.",
+  "remediation_spec": "Scope the card lookup by BOTH card.id AND the requester's verified workspace membership role inside the transaction.",
+  "qa_regression_case": "Cross-workspace purchase attempt must return 404 with zero ledger or installment rows inserted."
 }
 ```
-
-> **Socratic Study Option:** Configure `red-team-auditor` and `infra-hardening` to output *attack vectors and hints* without writing the patch, forcing you to implement and test every security fix yourself.
 
 ---
 

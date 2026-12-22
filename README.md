@@ -10,6 +10,8 @@ This repository is my personal library of **AI agent configuration prompts, pers
 
 | Category | Prompt | Purpose |
 | :--- | :--- | :--- |
+| **Orchestration** | [`orchestration/multi-agent-blueprints.md`](orchestration/multi-agent-blueprints.md) | Core multi-agent orchestration patterns and three 4–5 agent project architectures. |
+| **Orchestration (QG Financeiro)** | [`orchestration/qg-financeiro/README.md`](orchestration/qg-financeiro/README.md) | 5-agent autonomous orchestration playbook & individual agent prompts (`domain-architect`, `backend-engineer`, `ui-builder`, `qa-tester`, `appsec-auditor`) for an individual & family financial HQ. |
 | **Coding** | [`coding/senior-mentor.md`](coding/senior-mentor.md) | Socratic Senior Backend, Linux & AppSec mentor — never writes solutions for me and asks 3 follow-up questions after every explanation. |
 | **Networking** | [`networking/subnetting-tutor.md`](networking/subnetting-tutor.md) | Multi-day/multi-week IPv4 subnetting & VLSM study coach with drills, progressive phases, and step-by-step calculation checks. |
 | **Linux** | [`linux/`](linux/) | Future Linux administration, shell, and troubleshooting prompts. |
